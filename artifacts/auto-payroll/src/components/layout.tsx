@@ -9,7 +9,8 @@ import {
   CalendarClock, 
   Banknote, 
   LogOut,
-  Building2
+  Building2,
+  BarChart3
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -51,6 +52,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: "/employees", label: "Employees", icon: Users },
     { href: "/attendance", label: "Attendance", icon: CalendarClock },
     { href: "/payroll", label: "Payroll", icon: Banknote },
+    { href: "/reports", label: "Reports", icon: BarChart3 },
   ];
 
   return (

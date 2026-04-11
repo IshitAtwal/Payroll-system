@@ -11,6 +11,7 @@ import EmployeeForm from "@/pages/employee-form";
 import Attendance from "@/pages/attendance";
 import Payroll from "@/pages/payroll";
 import PayrollDetail from "@/pages/payroll-detail";
+import Reports from "@/pages/reports";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -42,6 +43,9 @@ function Router() {
       </Route>
       <Route path="/payroll">
         <Layout><Payroll /></Layout>
+      </Route>
+      <Route path="/reports">
+        <Layout><Reports /></Layout>
       </Route>
       <Route path="/">
         <Layout><Dashboard /></Layout>

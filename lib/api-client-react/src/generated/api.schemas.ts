@@ -45,8 +45,12 @@ export interface Employee {
   department: string;
   position: string;
   baseSalary: number;
+  allowance: number;
   joinDate: string;
   status: EmployeeStatus;
+  phone?: string | null;
+  bankAccount?: string | null;
+  taxId?: string | null;
 }
 
 export type CreateEmployeeBodyStatus =
@@ -63,8 +67,12 @@ export interface CreateEmployeeBody {
   department: string;
   position: string;
   baseSalary: number;
+  allowance?: number;
   joinDate: string;
   status?: CreateEmployeeBodyStatus;
+  phone?: string | null;
+  bankAccount?: string | null;
+  taxId?: string | null;
 }
 
 export type UpdateEmployeeBodyStatus =
@@ -81,8 +89,12 @@ export interface UpdateEmployeeBody {
   department?: string;
   position?: string;
   baseSalary?: number;
+  allowance?: number;
   joinDate?: string;
   status?: UpdateEmployeeBodyStatus;
+  phone?: string | null;
+  bankAccount?: string | null;
+  taxId?: string | null;
 }
 
 export type AttendanceStatus =
@@ -160,9 +172,16 @@ export interface Payroll {
   month: number;
   year: number;
   baseSalary: number;
+  allowance: number;
+  bonus: number;
+  bonusType?: string | null;
   daysWorked: number;
   totalDays: number;
   grossSalary: number;
+  taxDeduction: number;
+  pfDeduction: number;
+  healthDeduction: number;
+  leaveDeduction: number;
   deductions: number;
   netSalary: number;
   status: PayrollStatus;
@@ -178,6 +197,9 @@ export type PayrollDetailAttendanceBreakdown = {
 
 export type PayrollDetail = Payroll & {
   attendanceBreakdown: PayrollDetailAttendanceBreakdown;
+  employeePhone?: string | null;
+  employeeBankAccount?: string | null;
+  employeeTaxId?: string | null;
 };
 
 export type UpdatePayrollBodyStatus =
@@ -190,7 +212,8 @@ export const UpdatePayrollBodyStatus = {
 
 export interface UpdatePayrollBody {
   status?: UpdatePayrollBodyStatus;
-  deductions?: number;
+  bonus?: number;
+  bonusType?: string;
 }
 
 export interface GeneratePayrollBody {
@@ -218,6 +241,43 @@ export interface AttendanceOverview {
   totalDays: number;
 }
 
+export interface MonthlyReport {
+  month: number;
+  year: number;
+  totalEmployeesPaid: number;
+  totalGrossSalary: number;
+  totalAllowances: number;
+  totalBonus: number;
+  totalTaxDeduction: number;
+  totalPfDeduction: number;
+  totalHealthDeduction: number;
+  totalLeaveDeduction: number;
+  totalDeductions: number;
+  totalNetSalary: number;
+  avgNetSalary: number;
+  paidCount: number;
+  pendingCount: number;
+}
+
+export interface DepartmentReport {
+  department: string;
+  employeeCount: number;
+  totalGrossSalary: number;
+  totalNetSalary: number;
+  totalBonus: number;
+  totalTaxDeduction: number;
+  avgNetSalary: number;
+}
+
+export interface MonthlyReportSummary {
+  month: number;
+  year: number;
+  totalNetSalary: number;
+  totalEmployeesPaid: number;
+  totalTaxDeduction: number;
+  totalBonus: number;
+}
+
 export type ListAttendanceParams = {
   employeeId?: number;
   month?: number;
@@ -232,4 +292,18 @@ export type ListPayrollParams = {
 export type GetAttendanceOverviewParams = {
   month?: number;
   year?: number;
+};
+
+export type GetMonthlyReportParams = {
+  month: number;
+  year: number;
+};
+
+export type GetDepartmentReportParams = {
+  month: number;
+  year: number;
+};
+
+export type GetYearlyReportParams = {
+  year: number;
 };

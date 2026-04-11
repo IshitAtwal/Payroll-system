@@ -9,5 +9,6 @@ import type { UpdatePayrollBodyStatus } from "./updatePayrollBodyStatus";
 
 export interface UpdatePayrollBody {
   status?: UpdatePayrollBodyStatus;
-  deductions?: number;
+  bonus?: number;
+  bonusType?: string;
 }

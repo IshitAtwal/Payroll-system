@@ -15,9 +15,16 @@ export interface Payroll {
   month: number;
   year: number;
   baseSalary: number;
+  allowance: number;
+  bonus: number;
+  bonusType?: string | null;
   daysWorked: number;
   totalDays: number;
   grossSalary: number;
+  taxDeduction: number;
+  pfDeduction: number;
+  healthDeduction: number;
+  leaveDeduction: number;
   deductions: number;
   netSalary: number;
   status: PayrollStatus;

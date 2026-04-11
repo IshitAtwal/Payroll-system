@@ -23,14 +23,20 @@ import type {
   CreateAttendanceBody,
   CreateEmployeeBody,
   DashboardSummary,
+  DepartmentReport,
   Employee,
   ErrorResponse,
   GeneratePayrollBody,
   GetAttendanceOverviewParams,
+  GetDepartmentReportParams,
+  GetMonthlyReportParams,
+  GetYearlyReportParams,
   HealthStatus,
   ListAttendanceParams,
   ListPayrollParams,
   LoginBody,
+  MonthlyReport,
+  MonthlyReportSummary,
   Payroll,
   PayrollDetail,
   SuccessResponse,
@@ -1391,7 +1397,7 @@ export function useGetPayroll<
 }
 
 /**
- * @summary Update payroll record (e.g. mark as paid)
+ * @summary Update payroll record (e.g. mark as paid or add bonus)
  */
 export const getUpdatePayrollUrl = (id: number) => {
   return `/api/payroll/${id}`;
@@ -1455,7 +1461,7 @@ export type UpdatePayrollMutationBody = BodyType<UpdatePayrollBody>;
 export type UpdatePayrollMutationError = ErrorType<unknown>;
 
 /**
- * @summary Update payroll record (e.g. mark as paid)
+ * @summary Update payroll record (e.g. mark as paid or add bonus)
  */
 export const useUpdatePayroll = <
   TError = ErrorType<unknown>,
@@ -1725,6 +1731,297 @@ export function useGetAttendanceOverview<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getGetAttendanceOverviewQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get monthly payroll report summary
+ */
+export const getGetMonthlyReportUrl = (params: GetMonthlyReportParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/reports/monthly?${stringifiedParams}`
+    : `/api/reports/monthly`;
+};
+
+export const getMonthlyReport = async (
+  params: GetMonthlyReportParams,
+  options?: RequestInit,
+): Promise<MonthlyReport> => {
+  return customFetch<MonthlyReport>(getGetMonthlyReportUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMonthlyReportQueryKey = (
+  params?: GetMonthlyReportParams,
+) => {
+  return [`/api/reports/monthly`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetMonthlyReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMonthlyReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetMonthlyReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMonthlyReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetMonthlyReportQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getMonthlyReport>>
+  > = ({ signal }) => getMonthlyReport(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMonthlyReport>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMonthlyReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMonthlyReport>>
+>;
+export type GetMonthlyReportQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get monthly payroll report summary
+ */
+
+export function useGetMonthlyReport<
+  TData = Awaited<ReturnType<typeof getMonthlyReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetMonthlyReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getMonthlyReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMonthlyReportQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get department-wise payroll breakdown
+ */
+export const getGetDepartmentReportUrl = (
+  params: GetDepartmentReportParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/reports/department?${stringifiedParams}`
+    : `/api/reports/department`;
+};
+
+export const getDepartmentReport = async (
+  params: GetDepartmentReportParams,
+  options?: RequestInit,
+): Promise<DepartmentReport[]> => {
+  return customFetch<DepartmentReport[]>(getGetDepartmentReportUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDepartmentReportQueryKey = (
+  params?: GetDepartmentReportParams,
+) => {
+  return [`/api/reports/department`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetDepartmentReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDepartmentReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetDepartmentReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDepartmentReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetDepartmentReportQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getDepartmentReport>>
+  > = ({ signal }) =>
+    getDepartmentReport(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDepartmentReport>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDepartmentReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDepartmentReport>>
+>;
+export type GetDepartmentReportQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get department-wise payroll breakdown
+ */
+
+export function useGetDepartmentReport<
+  TData = Awaited<ReturnType<typeof getDepartmentReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetDepartmentReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDepartmentReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDepartmentReportQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get month-by-month summary for a year
+ */
+export const getGetYearlyReportUrl = (params: GetYearlyReportParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/reports/yearly?${stringifiedParams}`
+    : `/api/reports/yearly`;
+};
+
+export const getYearlyReport = async (
+  params: GetYearlyReportParams,
+  options?: RequestInit,
+): Promise<MonthlyReportSummary[]> => {
+  return customFetch<MonthlyReportSummary[]>(getGetYearlyReportUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetYearlyReportQueryKey = (params?: GetYearlyReportParams) => {
+  return [`/api/reports/yearly`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetYearlyReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof getYearlyReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetYearlyReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getYearlyReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetYearlyReportQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getYearlyReport>>> = ({
+    signal,
+  }) => getYearlyReport(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getYearlyReport>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetYearlyReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getYearlyReport>>
+>;
+export type GetYearlyReportQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get month-by-month summary for a year
+ */
+
+export function useGetYearlyReport<
+  TData = Awaited<ReturnType<typeof getYearlyReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetYearlyReportParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getYearlyReport>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetYearlyReportQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

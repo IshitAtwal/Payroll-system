@@ -20,6 +20,8 @@ tags:
     description: Payroll processing
   - name: dashboard
     description: Dashboard summaries
+  - name: reports
+    description: Monthly payroll reports
 
 paths:
   /healthz:
@@ -346,7 +348,7 @@ paths:
     put:
       operationId: updatePayroll
       tags: [payroll]
-      summary: Update payroll record (e.g. mark as paid)
+      summary: Update payroll record (e.g. mark as paid or add bonus)
       parameters:
         - name: id
           in: path
@@ -419,6 +421,77 @@ paths:
                 items:
                   $ref: "#/components/schemas/AttendanceOverview"
 
+  /reports/monthly:
+    get:
+      operationId: getMonthlyReport
+      tags: [reports]
+      summary: Get monthly payroll report summary
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Monthly payroll report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MonthlyReport"
+
+  /reports/department:
+    get:
+      operationId: getDepartmentReport
+      tags: [reports]
+      summary: Get department-wise payroll breakdown
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Department breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DepartmentReport"
+
+  /reports/yearly:
+    get:
+      operationId: getYearlyReport
+      tags: [reports]
+      summary: Get month-by-month summary for a year
+      parameters:
+        - name: year
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Yearly breakdown by month
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyReportSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -490,11 +563,22 @@ components:
           type: string
         baseSalary:
           type: number
+        allowance:
+          type: number
         joinDate:
           type: string
         status:
           type: string
           enum: [active, inactive]
+        phone:
+          type: string
+          nullable: true
+        bankAccount:
+          type: string
+          nullable: true
+        taxId:
+          type: string
+          nullable: true
       required:
         - id
         - name
@@ -502,6 +586,7 @@ components:
         - department
         - position
         - baseSalary
+        - allowance
         - joinDate
         - status
 
@@ -518,11 +603,22 @@ components:
           type: string
         baseSalary:
           type: number
+        allowance:
+          type: number
         joinDate:
           type: string
         status:
           type: string
           enum: [active, inactive]
+        phone:
+          type: string
+          nullable: true
+        bankAccount:
+          type: string
+          nullable: true
+        taxId:
+          type: string
+          nullable: true
       required:
         - name
         - email
@@ -544,11 +640,22 @@ components:
           type: string
         baseSalary:
           type: number
+        allowance:
+          type: number
         joinDate:
           type: string
         status:
           type: string
           enum: [active, inactive]
+        phone:
+          type: string
+          nullable: true
+        bankAccount:
+          type: string
+          nullable: true
+        taxId:
+          type: string
+          nullable: true
 
     Attendance:
       type: object
@@ -646,11 +753,26 @@ components:
           type: integer
         baseSalary:
           type: number
+        allowance:
+          type: number
+        bonus:
+          type: number
+        bonusType:
+          type: string
+          nullable: true
         daysWorked:
           type: integer
         totalDays:
           type: integer
         grossSalary:
+          type: number
+        taxDeduction:
+          type: number
+        pfDeduction:
+          type: number
+        healthDeduction:
+          type: number
+        leaveDeduction:
           type: number
         deductions:
           type: number
@@ -670,9 +792,15 @@ components:
         - month
         - year
         - baseSalary
+        - allowance
+        - bonus
         - daysWorked
         - totalDays
         - grossSalary
+        - taxDeduction
+        - pfDeduction
+        - healthDeduction
+        - leaveDeduction
         - deductions
         - netSalary
         - status
@@ -698,6 +826,15 @@ components:
                 - absent
                 - halfDay
                 - leave
+            employeePhone:
+              type: string
+              nullable: true
+            employeeBankAccount:
+              type: string
+              nullable: true
+            employeeTaxId:
+              type: string
+              nullable: true
           required:
             - attendanceBreakdown
 
@@ -707,8 +844,10 @@ components:
         status:
           type: string
           enum: [pending, paid]
-        deductions:
+        bonus:
           type: number
+        bonusType:
+          type: string
 
     GeneratePayrollBody:
       type: object
@@ -772,3 +911,102 @@ components:
         - halfDay
         - leave
         - totalDays
+
+    MonthlyReport:
+      type: object
+      properties:
+        month:
+          type: integer
+        year:
+          type: integer
+        totalEmployeesPaid:
+          type: integer
+        totalGrossSalary:
+          type: number
+        totalAllowances:
+          type: number
+        totalBonus:
+          type: number
+        totalTaxDeduction:
+          type: number
+        totalPfDeduction:
+          type: number
+        totalHealthDeduction:
+          type: number
+        totalLeaveDeduction:
+          type: number
+        totalDeductions:
+          type: number
+        totalNetSalary:
+          type: number
+        avgNetSalary:
+          type: number
+        paidCount:
+          type: integer
+        pendingCount:
+          type: integer
+      required:
+        - month
+        - year
+        - totalEmployeesPaid
+        - totalGrossSalary
+        - totalAllowances
+        - totalBonus
+        - totalTaxDeduction
+        - totalPfDeduction
+        - totalHealthDeduction
+        - totalLeaveDeduction
+        - totalDeductions
+        - totalNetSalary
+        - avgNetSalary
+        - paidCount
+        - pendingCount
+
+    DepartmentReport:
+      type: object
+      properties:
+        department:
+          type: string
+        employeeCount:
+          type: integer
+        totalGrossSalary:
+          type: number
+        totalNetSalary:
+          type: number
+        totalBonus:
+          type: number
+        totalTaxDeduction:
+          type: number
+        avgNetSalary:
+          type: number
+      required:
+        - department
+        - employeeCount
+        - totalGrossSalary
+        - totalNetSalary
+        - totalBonus
+        - totalTaxDeduction
+        - avgNetSalary
+
+    MonthlyReportSummary:
+      type: object
+      properties:
+        month:
+          type: integer
+        year:
+          type: integer
+        totalNetSalary:
+          type: number
+        totalEmployeesPaid:
+          type: integer
+        totalTaxDeduction:
+          type: number
+        totalBonus:
+          type: number
+      required:
+        - month
+        - year
+        - totalNetSalary
+        - totalEmployeesPaid
+        - totalTaxDeduction
+        - totalBonus

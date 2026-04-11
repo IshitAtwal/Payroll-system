@@ -13,6 +13,10 @@ export const employeesTable = pgTable("employees", {
   baseSalary: numeric("base_salary", { precision: 12, scale: 2 }).notNull(),
   joinDate: date("join_date").notNull(),
   status: employeeStatusEnum("status").notNull().default("active"),
+  phone: text("phone"),
+  bankAccount: text("bank_account"),
+  taxId: text("tax_id"),
+  allowance: numeric("allowance", { precision: 12, scale: 2 }).default("0"),
 });
 
 export const insertEmployeeSchema = createInsertSchema(employeesTable).omit({ id: true });

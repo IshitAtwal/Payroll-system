@@ -10,4 +10,7 @@ import type { PayrollDetailAttendanceBreakdown } from "./payrollDetailAttendance
 
 export type PayrollDetail = Payroll & {
   attendanceBreakdown: PayrollDetailAttendanceBreakdown;
+  employeePhone?: string | null;
+  employeeBankAccount?: string | null;
+  employeeTaxId?: string | null;
 };

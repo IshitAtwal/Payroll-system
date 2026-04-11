@@ -34,9 +34,16 @@ function mapPayroll(
     month: row.month,
     year: row.year,
     baseSalary: Number(row.baseSalary),
+    allowance: Number(row.allowance ?? 0),
+    bonus: Number(row.bonus ?? 0),
+    bonusType: row.bonusType ?? null,
     daysWorked: row.daysWorked,
     totalDays: row.totalDays,
     grossSalary: Number(row.grossSalary),
+    taxDeduction: Number(row.taxDeduction ?? 0),
+    pfDeduction: Number(row.pfDeduction ?? 0),
+    healthDeduction: Number(row.healthDeduction ?? 0),
+    leaveDeduction: Number(row.leaveDeduction ?? 0),
     deductions: Number(row.deductions),
     netSalary: Number(row.netSalary),
     status: row.status,
@@ -54,6 +61,29 @@ function getWorkingDaysInMonth(month: number, year: number): number {
   return workingDays;
 }
 
+function round2(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+/**
+ * Progressive income tax on monthly gross salary (annualized brackets):
+ *   Annual ≤ $20,000  → 10%
+ *   Annual $20,001–$50,000 → 20%
+ *   Annual > $50,000   → 30%
+ */
+function calculateIncomeTax(monthlyGross: number): number {
+  const annual = monthlyGross * 12;
+  let annualTax = 0;
+  if (annual <= 20000) {
+    annualTax = annual * 0.10;
+  } else if (annual <= 50000) {
+    annualTax = 20000 * 0.10 + (annual - 20000) * 0.20;
+  } else {
+    annualTax = 20000 * 0.10 + 30000 * 0.20 + (annual - 50000) * 0.30;
+  }
+  return round2(annualTax / 12);
+}
+
 router.get("/payroll", requireAuth, async (req, res) => {
   const parse = ListPayrollQueryParams.safeParse({
     month: req.query["month"] ? Number(req.query["month"]) : undefined,
@@ -69,10 +99,7 @@ router.get("/payroll", requireAuth, async (req, res) => {
   if (parse.data.year) conditions.push(eq(payrollTable.year, parse.data.year));
 
   const rows = await db
-    .select({
-      payroll: payrollTable,
-      employee: employeesTable,
-    })
+    .select({ payroll: payrollTable, employee: employeesTable })
     .from(payrollTable)
     .innerJoin(employeesTable, eq(payrollTable.employeeId, employeesTable.id))
     .where(conditions.length > 0 ? and(...conditions) : undefined)
@@ -111,34 +138,50 @@ router.post("/payroll", requireAuth, async (req, res) => {
     const attendanceRows = await db
       .select()
       .from(attendanceTable)
-      .where(and(eq(attendanceTable.employeeId, emp.id)));
+      .where(eq(attendanceTable.employeeId, emp.id));
 
-    const monthAttendance = attendanceRows.filter((a) => {
-      const d = a.date;
-      return d >= startOfMonth && d <= endOfMonth;
-    });
+    const monthAttendance = attendanceRows.filter((a) => a.date >= startOfMonth && a.date <= endOfMonth);
 
     let daysWorked = 0;
+    let absentDays = 0;
+    let leaveDays = 0;
     for (const a of monthAttendance) {
       if (a.status === "present") daysWorked += 1;
       else if (a.status === "half_day") daysWorked += 0.5;
+      else if (a.status === "absent") absentDays += 1;
+      else if (a.status === "leave") leaveDays += 1;
     }
 
     const baseSalary = Number(emp.baseSalary);
+    const allowance = Number(emp.allowance ?? 0);
     const perDay = totalDays > 0 ? baseSalary / totalDays : 0;
-    const grossSalary = Math.round(perDay * daysWorked * 100) / 100;
-    const deductions = Math.round(grossSalary * 0.1 * 100) / 100;
-    const netSalary = Math.round((grossSalary - deductions) * 100) / 100;
+
+    const earnedBaseSalary = round2(perDay * daysWorked);
+    const grossSalary = round2(earnedBaseSalary + allowance);
+
+    const leaveDeduction = round2(perDay * absentDays);
+    const pfDeduction = round2(grossSalary * 0.05);
+    const healthDeduction = round2(grossSalary * 0.015);
+    const taxDeduction = calculateIncomeTax(grossSalary);
+    const totalDeductions = round2(leaveDeduction + pfDeduction + healthDeduction + taxDeduction);
+    const netSalary = round2(grossSalary - totalDeductions);
 
     const [row] = await db.insert(payrollTable).values({
       employeeId: emp.id,
       month,
       year,
       baseSalary: String(baseSalary),
-      daysWorked: Math.floor(daysWorked),
+      allowance: String(allowance),
+      bonus: "0",
+      bonusType: null,
+      daysWorked: Math.round(daysWorked),
       totalDays,
       grossSalary: String(grossSalary),
-      deductions: String(deductions),
+      taxDeduction: String(taxDeduction),
+      pfDeduction: String(pfDeduction),
+      healthDeduction: String(healthDeduction),
+      leaveDeduction: String(leaveDeduction),
+      deductions: String(totalDeductions),
       netSalary: String(netSalary),
       status: "pending",
     }).returning();
@@ -190,6 +233,9 @@ router.get("/payroll/:id", requireAuth, async (req, res) => {
   res.json({
     ...mapPayroll(payroll, employee.name, employee.department),
     attendanceBreakdown: breakdown,
+    employeePhone: employee.phone ?? null,
+    employeeBankAccount: employee.bankAccount ?? null,
+    employeeTaxId: employee.taxId ?? null,
   });
 });
 
@@ -206,18 +252,30 @@ router.put("/payroll/:id", requireAuth, async (req, res) => {
   }
   const data = parseBody.data;
   const updateData: Record<string, unknown> = {};
+
   if (data.status !== undefined) {
     updateData["status"] = data.status;
     if (data.status === "paid") {
       updateData["paidAt"] = new Date();
     }
   }
-  if (data.deductions !== undefined) {
-    const existing = await db.select().from(payrollTable).where(eq(payrollTable.id, parseParams.data.id));
-    if (existing[0]) {
-      updateData["deductions"] = String(data.deductions);
-      const gross = Number(existing[0].grossSalary);
-      updateData["netSalary"] = String(Math.round((gross - data.deductions) * 100) / 100);
+
+  if (data.bonus !== undefined || data.bonusType !== undefined) {
+    const [existing] = await db.select().from(payrollTable).where(eq(payrollTable.id, parseParams.data.id));
+    if (existing) {
+      const newBonus = data.bonus !== undefined ? data.bonus : Number(existing.bonus ?? 0);
+      const newBonusType = data.bonusType !== undefined ? data.bonusType : existing.bonusType;
+      updateData["bonus"] = String(newBonus);
+      if (newBonusType !== undefined) updateData["bonusType"] = newBonusType;
+
+      const grossSalary = Number(existing.grossSalary);
+      const leaveDeduction = Number(existing.leaveDeduction ?? 0);
+      const pfDeduction = Number(existing.pfDeduction ?? 0);
+      const healthDeduction = Number(existing.healthDeduction ?? 0);
+      const taxDeduction = Number(existing.taxDeduction ?? 0);
+      const totalDeductions = round2(leaveDeduction + pfDeduction + healthDeduction + taxDeduction);
+      updateData["deductions"] = String(totalDeductions);
+      updateData["netSalary"] = String(round2(grossSalary + newBonus - totalDeductions));
     }
   }
 

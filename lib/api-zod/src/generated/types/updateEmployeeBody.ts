@@ -13,6 +13,10 @@ export interface UpdateEmployeeBody {
   department?: string;
   position?: string;
   baseSalary?: number;
+  allowance?: number;
   joinDate?: string;
   status?: UpdateEmployeeBodyStatus;
+  phone?: string | null;
+  bankAccount?: string | null;
+  taxId?: string | null;
 }

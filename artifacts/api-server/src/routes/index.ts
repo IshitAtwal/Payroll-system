@@ -5,6 +5,7 @@ import employeesRouter from "./employees";
 import attendanceRouter from "./attendance";
 import payrollRouter from "./payroll";
 import dashboardRouter from "./dashboard";
+import reportsRouter from "./reports";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(employeesRouter);
 router.use(attendanceRouter);
 router.use(payrollRouter);
 router.use(dashboardRouter);
+router.use(reportsRouter);
 
 export default router;

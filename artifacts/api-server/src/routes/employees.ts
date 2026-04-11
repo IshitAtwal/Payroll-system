@@ -29,8 +29,12 @@ function mapEmployee(e: typeof employeesTable.$inferSelect) {
     department: e.department,
     position: e.position,
     baseSalary: Number(e.baseSalary),
+    allowance: Number(e.allowance ?? 0),
     joinDate: e.joinDate,
     status: e.status,
+    phone: e.phone ?? null,
+    bankAccount: e.bankAccount ?? null,
+    taxId: e.taxId ?? null,
   };
 }
 
@@ -52,8 +56,12 @@ router.post("/employees", requireAuth, async (req, res) => {
     department: data.department,
     position: data.position,
     baseSalary: String(data.baseSalary),
+    allowance: String(data.allowance ?? 0),
     joinDate: data.joinDate,
     status: data.status ?? "active",
+    phone: data.phone ?? null,
+    bankAccount: data.bankAccount ?? null,
+    taxId: data.taxId ?? null,
   }).returning();
   res.status(201).json(mapEmployee(emp!));
 });
@@ -90,8 +98,12 @@ router.put("/employees/:id", requireAuth, async (req, res) => {
   if (data.department !== undefined) updateData["department"] = data.department;
   if (data.position !== undefined) updateData["position"] = data.position;
   if (data.baseSalary !== undefined) updateData["baseSalary"] = String(data.baseSalary);
+  if (data.allowance !== undefined) updateData["allowance"] = String(data.allowance);
   if (data.joinDate !== undefined) updateData["joinDate"] = data.joinDate;
   if (data.status !== undefined) updateData["status"] = data.status;
+  if (data.phone !== undefined) updateData["phone"] = data.phone;
+  if (data.bankAccount !== undefined) updateData["bankAccount"] = data.bankAccount;
+  if (data.taxId !== undefined) updateData["taxId"] = data.taxId;
 
   const [emp] = await db.update(employeesTable).set(updateData).where(eq(employeesTable.id, parseParams.data.id)).returning();
   if (!emp) {

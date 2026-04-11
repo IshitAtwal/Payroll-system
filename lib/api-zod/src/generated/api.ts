@@ -57,8 +57,12 @@ export const ListEmployeesResponseItem = zod.object({
   department: zod.string(),
   position: zod.string(),
   baseSalary: zod.number(),
+  allowance: zod.number(),
   joinDate: zod.string(),
   status: zod.enum(["active", "inactive"]),
+  phone: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  taxId: zod.string().nullish(),
 });
 export const ListEmployeesResponse = zod.array(ListEmployeesResponseItem);
 
@@ -71,8 +75,12 @@ export const CreateEmployeeBody = zod.object({
   department: zod.string(),
   position: zod.string(),
   baseSalary: zod.number(),
+  allowance: zod.number().optional(),
   joinDate: zod.string(),
   status: zod.enum(["active", "inactive"]).optional(),
+  phone: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  taxId: zod.string().nullish(),
 });
 
 /**
@@ -89,8 +97,12 @@ export const GetEmployeeResponse = zod.object({
   department: zod.string(),
   position: zod.string(),
   baseSalary: zod.number(),
+  allowance: zod.number(),
   joinDate: zod.string(),
   status: zod.enum(["active", "inactive"]),
+  phone: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  taxId: zod.string().nullish(),
 });
 
 /**
@@ -106,8 +118,12 @@ export const UpdateEmployeeBody = zod.object({
   department: zod.string().optional(),
   position: zod.string().optional(),
   baseSalary: zod.number().optional(),
+  allowance: zod.number().optional(),
   joinDate: zod.string().optional(),
   status: zod.enum(["active", "inactive"]).optional(),
+  phone: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  taxId: zod.string().nullish(),
 });
 
 export const UpdateEmployeeResponse = zod.object({
@@ -117,8 +133,12 @@ export const UpdateEmployeeResponse = zod.object({
   department: zod.string(),
   position: zod.string(),
   baseSalary: zod.number(),
+  allowance: zod.number(),
   joinDate: zod.string(),
   status: zod.enum(["active", "inactive"]),
+  phone: zod.string().nullish(),
+  bankAccount: zod.string().nullish(),
+  taxId: zod.string().nullish(),
 });
 
 /**
@@ -223,9 +243,16 @@ export const ListPayrollResponseItem = zod.object({
   month: zod.number(),
   year: zod.number(),
   baseSalary: zod.number(),
+  allowance: zod.number(),
+  bonus: zod.number(),
+  bonusType: zod.string().nullish(),
   daysWorked: zod.number(),
   totalDays: zod.number(),
   grossSalary: zod.number(),
+  taxDeduction: zod.number(),
+  pfDeduction: zod.number(),
+  healthDeduction: zod.number(),
+  leaveDeduction: zod.number(),
   deductions: zod.number(),
   netSalary: zod.number(),
   status: zod.enum(["pending", "paid"]),
@@ -257,9 +284,16 @@ export const GetPayrollResponse = zod
     month: zod.number(),
     year: zod.number(),
     baseSalary: zod.number(),
+    allowance: zod.number(),
+    bonus: zod.number(),
+    bonusType: zod.string().nullish(),
     daysWorked: zod.number(),
     totalDays: zod.number(),
     grossSalary: zod.number(),
+    taxDeduction: zod.number(),
+    pfDeduction: zod.number(),
+    healthDeduction: zod.number(),
+    leaveDeduction: zod.number(),
     deductions: zod.number(),
     netSalary: zod.number(),
     status: zod.enum(["pending", "paid"]),
@@ -273,11 +307,14 @@ export const GetPayrollResponse = zod
         halfDay: zod.number(),
         leave: zod.number(),
       }),
+      employeePhone: zod.string().nullish(),
+      employeeBankAccount: zod.string().nullish(),
+      employeeTaxId: zod.string().nullish(),
     }),
   );
 
 /**
- * @summary Update payroll record (e.g. mark as paid)
+ * @summary Update payroll record (e.g. mark as paid or add bonus)
  */
 export const UpdatePayrollParams = zod.object({
   id: zod.coerce.number(),
@@ -285,7 +322,8 @@ export const UpdatePayrollParams = zod.object({
 
 export const UpdatePayrollBody = zod.object({
   status: zod.enum(["pending", "paid"]).optional(),
-  deductions: zod.number().optional(),
+  bonus: zod.number().optional(),
+  bonusType: zod.string().optional(),
 });
 
 export const UpdatePayrollResponse = zod.object({
@@ -296,9 +334,16 @@ export const UpdatePayrollResponse = zod.object({
   month: zod.number(),
   year: zod.number(),
   baseSalary: zod.number(),
+  allowance: zod.number(),
+  bonus: zod.number(),
+  bonusType: zod.string().nullish(),
   daysWorked: zod.number(),
   totalDays: zod.number(),
   grossSalary: zod.number(),
+  taxDeduction: zod.number(),
+  pfDeduction: zod.number(),
+  healthDeduction: zod.number(),
+  leaveDeduction: zod.number(),
   deductions: zod.number(),
   netSalary: zod.number(),
   status: zod.enum(["pending", "paid"]),
@@ -328,9 +373,16 @@ export const GetRecentPayrollResponseItem = zod.object({
   month: zod.number(),
   year: zod.number(),
   baseSalary: zod.number(),
+  allowance: zod.number(),
+  bonus: zod.number(),
+  bonusType: zod.string().nullish(),
   daysWorked: zod.number(),
   totalDays: zod.number(),
   grossSalary: zod.number(),
+  taxDeduction: zod.number(),
+  pfDeduction: zod.number(),
+  healthDeduction: zod.number(),
+  leaveDeduction: zod.number(),
   deductions: zod.number(),
   netSalary: zod.number(),
   status: zod.enum(["pending", "paid"]),
@@ -359,3 +411,67 @@ export const GetAttendanceOverviewResponseItem = zod.object({
 export const GetAttendanceOverviewResponse = zod.array(
   GetAttendanceOverviewResponseItem,
 );
+
+/**
+ * @summary Get monthly payroll report summary
+ */
+export const GetMonthlyReportQueryParams = zod.object({
+  month: zod.coerce.number(),
+  year: zod.coerce.number(),
+});
+
+export const GetMonthlyReportResponse = zod.object({
+  month: zod.number(),
+  year: zod.number(),
+  totalEmployeesPaid: zod.number(),
+  totalGrossSalary: zod.number(),
+  totalAllowances: zod.number(),
+  totalBonus: zod.number(),
+  totalTaxDeduction: zod.number(),
+  totalPfDeduction: zod.number(),
+  totalHealthDeduction: zod.number(),
+  totalLeaveDeduction: zod.number(),
+  totalDeductions: zod.number(),
+  totalNetSalary: zod.number(),
+  avgNetSalary: zod.number(),
+  paidCount: zod.number(),
+  pendingCount: zod.number(),
+});
+
+/**
+ * @summary Get department-wise payroll breakdown
+ */
+export const GetDepartmentReportQueryParams = zod.object({
+  month: zod.coerce.number(),
+  year: zod.coerce.number(),
+});
+
+export const GetDepartmentReportResponseItem = zod.object({
+  department: zod.string(),
+  employeeCount: zod.number(),
+  totalGrossSalary: zod.number(),
+  totalNetSalary: zod.number(),
+  totalBonus: zod.number(),
+  totalTaxDeduction: zod.number(),
+  avgNetSalary: zod.number(),
+});
+export const GetDepartmentReportResponse = zod.array(
+  GetDepartmentReportResponseItem,
+);
+
+/**
+ * @summary Get month-by-month summary for a year
+ */
+export const GetYearlyReportQueryParams = zod.object({
+  year: zod.coerce.number(),
+});
+
+export const GetYearlyReportResponseItem = zod.object({
+  month: zod.number(),
+  year: zod.number(),
+  totalNetSalary: zod.number(),
+  totalEmployeesPaid: zod.number(),
+  totalTaxDeduction: zod.number(),
+  totalBonus: zod.number(),
+});
+export const GetYearlyReportResponse = zod.array(GetYearlyReportResponseItem);

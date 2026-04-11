@@ -14,6 +14,10 @@ export interface Employee {
   department: string;
   position: string;
   baseSalary: number;
+  allowance: number;
   joinDate: string;
   status: EmployeeStatus;
+  phone?: string | null;
+  bankAccount?: string | null;
+  taxId?: string | null;
 }
