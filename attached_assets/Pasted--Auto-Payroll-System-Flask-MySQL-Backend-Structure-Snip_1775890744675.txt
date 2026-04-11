@@ -1,0 +1,243 @@
+💼 Auto Payroll System (Flask + MySQL)
+
+⚙️ Backend Structure (Snippet Format)
+
+📁 Files:
+auto-payroll/
+│── app.py
+│── db_config.py
+│── schema.sql
+
+---
+
+🧠 1. Database Configuration (db_config.py)
+
+import mysql.connector
+
+db = mysql.connector.connect(
+host="localhost",
+user="root",
+password="",
+database="payroll_db"
+)
+
+cursor = db.cursor(dictionary=True)
+
+---
+
+🧠 2. Flask Application (app.py)
+
+from flask import Flask, render_template, request, redirect, session, url_for, flash
+from db_config import db, cursor
+
+app = Flask(**name**)
+app.secret_key = "secret123"
+
+# ---------------- LOGIN ----------------
+
+@app.route("/", methods=["GET", "POST"])
+def login():
+if request.method == "POST":
+user = request.form["username"]
+pwd = request.form["password"]
+
+```
+    cursor.execute("SELECT * FROM admin WHERE username=%s AND password=%s", (user, pwd))
+    admin = cursor.fetchone()
+
+    if admin:
+        session["user"] = user
+        return redirect(url_for("dashboard"))
+    else:
+        flash("Invalid Username or Password")
+
+return render_template("login.html")
+```
+
+# ---------------- LOGOUT ----------------
+
+@app.route("/logout")
+def logout():
+session.pop("user", None)
+return redirect("/")
+
+# ---------------- DASHBOARD ----------------
+
+@app.route("/dashboard")
+def dashboard():
+if "user" not in session:
+return redirect("/")
+return render_template("dashboard.html")
+
+# ---------------- EMPLOYEE MODULE ----------------
+
+@app.route("/employees")
+def employees():
+cursor.execute("SELECT * FROM employee")
+data = cursor.fetchall()
+return render_template("employees.html", employees=data)
+
+@app.route("/add_employee", methods=["GET", "POST"])
+def add_employee():
+if request.method == "POST":
+data = (
+request.form["name"],
+request.form["department"],
+request.form["designation"],
+request.form["salary"],
+request.form["contact"]
+)
+cursor.execute("""
+INSERT INTO employee (name, department, designation, basic_salary, contact)
+VALUES (%s, %s, %s, %s, %s)
+""", data)
+db.commit()
+flash("Employee Added Successfully")
+return redirect("/employees")
+
+```
+return render_template("add_employee.html")
+```
+
+@app.route("/delete_employee/[int:id](int:id)")
+def delete_employee(id):
+cursor.execute("DELETE FROM employee WHERE emp_id=%s", (id,))
+db.commit()
+flash("Employee Deleted")
+return redirect("/employees")
+
+# ---------------- ATTENDANCE MODULE ----------------
+
+@app.route("/attendance", methods=["GET", "POST"])
+def attendance():
+if request.method == "POST":
+data = (
+request.form["emp_id"],
+request.form["present"],
+request.form["absent"],
+request.form["overtime"]
+)
+cursor.execute("""
+INSERT INTO attendance (emp_id, present_days, absent_days, overtime)
+VALUES (%s, %s, %s, %s)
+""", data)
+db.commit()
+flash("Attendance Saved")
+
+```
+return render_template("attendance.html")
+```
+
+# ---------------- PAYROLL MODULE ----------------
+
+@app.route("/payroll", methods=["GET", "POST"])
+def payroll():
+if request.method == "POST":
+emp_id = request.form["emp_id"]
+bonus = float(request.form["bonus"])
+tax = float(request.form["tax"])
+leave = float(request.form["leave"])
+
+```
+    cursor.execute("SELECT basic_salary FROM employee WHERE emp_id=%s", (emp_id,))
+    emp = cursor.fetchone()
+
+    cursor.execute("SELECT overtime FROM attendance WHERE emp_id=%s", (emp_id,))
+    att = cursor.fetchone()
+
+    basic = emp["basic_salary"]
+    overtime = att["overtime"] if att else 0
+
+    net_salary = basic + bonus + (overtime * 100) - tax - leave
+
+    cursor.execute("""
+        INSERT INTO payroll (emp_id, bonus, tax, leave_deduction, net_salary)
+        VALUES (%s, %s, %s, %s, %s)
+    """, (emp_id, bonus, tax, leave, net_salary))
+    db.commit()
+
+    flash("Salary Calculated Successfully")
+
+return render_template("payroll.html")
+```
+
+# ---------------- PAYSLIP MODULE ----------------
+
+@app.route("/payslip/[int:id](int:id)")
+def payslip(id):
+cursor.execute("""
+SELECT e.name, e.department, e.designation, p.*
+FROM payroll p
+JOIN employee e ON e.emp_id = p.emp_id
+WHERE p.emp_id=%s
+""", (id,))
+data = cursor.fetchone()
+
+```
+return render_template("payslip.html", data=data)
+```
+
+# ---------------- RUN APP ----------------
+
+if **name** == "**main**":
+app.run(debug=True)
+
+---
+
+🧠 3. Database Script (schema.sql)
+
+CREATE DATABASE payroll_db;
+USE payroll_db;
+
+CREATE TABLE admin (
+id INT AUTO_INCREMENT PRIMARY KEY,
+username VARCHAR(50),
+password VARCHAR(100)
+);
+
+INSERT INTO admin (username, password)
+VALUES ('admin', 'admin123');
+
+CREATE TABLE employee (
+emp_id INT AUTO_INCREMENT PRIMARY KEY,
+name VARCHAR(100),
+department VARCHAR(50),
+designation VARCHAR(50),
+basic_salary FLOAT,
+contact VARCHAR(15)
+);
+
+CREATE TABLE attendance (
+id INT AUTO_INCREMENT PRIMARY KEY,
+emp_id INT,
+present_days INT,
+absent_days INT,
+overtime FLOAT,
+FOREIGN KEY (emp_id) REFERENCES employee(emp_id)
+);
+
+CREATE TABLE payroll (
+id INT AUTO_INCREMENT PRIMARY KEY,
+emp_id INT,
+bonus FLOAT,
+tax FLOAT,
+leave_deduction FLOAT,
+net_salary FLOAT,
+FOREIGN KEY (emp_id) REFERENCES employee(emp_id)
+);
+
+---
+
+🚀 How to Run Backend
+
+1. Install dependencies:
+   pip install flask mysql-connector-python
+
+2. Import database:
+   Run schema.sql in MySQL
+
+3. Run project:
+   python app.py
+
+4. Open browser:
+   http://127.0.0.1:5000
