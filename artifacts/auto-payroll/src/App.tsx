@@ -25,18 +25,26 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
+      <Route path="/employees/add">
+        <Layout><EmployeeForm /></Layout>
+      </Route>
+      <Route path="/employees/:id">
+        <Layout><EmployeeForm /></Layout>
+      </Route>
+      <Route path="/employees">
+        <Layout><Employees /></Layout>
+      </Route>
+      <Route path="/attendance">
+        <Layout><Attendance /></Layout>
+      </Route>
+      <Route path="/payroll/:id">
+        <Layout><PayrollDetail /></Layout>
+      </Route>
+      <Route path="/payroll">
+        <Layout><Payroll /></Layout>
+      </Route>
       <Route path="/">
-        <Layout>
-          <Switch>
-            <Route path="/" component={Dashboard} />
-            <Route path="/employees" component={Employees} />
-            <Route path="/employees/add" component={EmployeeForm} />
-            <Route path="/employees/:id" component={EmployeeForm} />
-            <Route path="/attendance" component={Attendance} />
-            <Route path="/payroll" component={Payroll} />
-            <Route path="/payroll/:id" component={PayrollDetail} />
-          </Switch>
-        </Layout>
+        <Layout><Dashboard /></Layout>
       </Route>
       <Route component={NotFound} />
     </Switch>

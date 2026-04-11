@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { format, subMonths, addMonths } from "date-fns";
 import { CalendarClock, Filter, ChevronLeft, ChevronRight, Plus, Pencil, Trash2 } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { AttendanceStatus } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { AttendanceStatus } from "@workspace/api-client-react";
 
 export default function Attendance() {
   const { toast } = useToast();
