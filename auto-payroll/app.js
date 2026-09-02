@@ -20,9 +20,29 @@ function layout(content){
 }
 
 function authView(){
-  appEl.innerHTML=`<div class="auth-wrap"><div class="auth-shell"><section class="card auth-card"><div class="auth-topline"><span>Nexus Engine</span><span>Secure Workspace</span></div><div class="brand"><div class="brand-badge">NX</div><div><h2>Nexus Engine Portal</h2><div class="muted">Sign in as admin or staff, or create a new staff account</div></div></div><div class="auth-headline"><h3>One hub for attendance, payroll, and team control.</h3><p class="muted">Fast access, cleaner workflows, and dependable month-end operations.</p></div><div class="showcase-points auth-points"><span>Live payroll visibility</span><span>Role based access</span><span>Faster month-end close</span></div><div class="actions space-top"><button id="open-login" class="btn btn-primary">Login</button><button id="open-register" class="btn btn-outline">Register (Staff)</button></div></section></div>
-  <div id="login-modal" class="modal hidden"><div class="modal-box card"><h3>Login</h3><form id="login-form" class="row space-top"><div><label>Role</label><select id="login-role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div><div><label>Username</label><input id="username" required /></div><div><label>Password</label><input id="password" type="password" required /></div><div class="actions"><button class="btn btn-primary" type="submit">Sign in</button><button id="close-login" class="btn btn-outline" type="button">Cancel</button></div><div id="login-msg" class="msg error"></div></form></div></div>
-  <div id="register-modal" class="modal hidden"><div class="modal-box card"><h3>Staff Registration</h3><form id="register-form" class="row space-top"><div class="row row-2"><div><label>Name</label><input name="name" required /></div><div><label>Email</label><input name="email" type="email" required /></div></div><div class="row row-2"><div><label>Username</label><input name="username" required /></div><div><label>Password</label><input name="password" type="password" required /></div></div><div class="row row-2"><div><label>Department</label><input name="department" required /></div><div><label>Position</label><input name="position" required /></div></div><div class="row row-2"><div><label>Join Date</label><input name="joinDate" type="date" required /></div><div><label>Employee Code (Optional)</label><input name="employeeCode" /></div></div><div class="actions"><button class="btn btn-primary" type="submit">Register as Staff</button><button id="close-register" class="btn btn-outline" type="button">Cancel</button></div><div id="register-msg" class="msg"></div></form></div></div></div>`;
+  appEl.innerHTML=`<div class="auth-wrap"><section class="card auth-card">
+    <div class="brand auth-brand"><div class="brand-badge">NX</div><div><h2>Nexus Engine</h2><div class="muted">Payroll &amp; attendance portal</div></div></div>
+
+    <div class="auth-tabs"><button id="tab-login" class="auth-tab active" type="button">Sign in</button><button id="tab-register" class="auth-tab" type="button">Register</button></div>
+
+    <form id="login-form" class="auth-form space-top">
+      <div><label>Role</label><select id="login-role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+      <div><label>Username</label><input id="username" autocomplete="username" required /></div>
+      <div><label>Password</label><input id="password" type="password" autocomplete="current-password" required /></div>
+      <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      <div id="login-msg" class="msg error"></div>
+    </form>
+
+    <form id="register-form" class="auth-form space-top hidden">
+      <div class="row row-2"><div><label>Name</label><input name="name" required /></div><div><label>Email</label><input name="email" type="email" required /></div></div>
+      <div class="row row-2"><div><label>Username</label><input name="username" required /></div><div><label>Password</label><input name="password" type="password" required /></div></div>
+      <div class="row row-2"><div><label>Department</label><input name="department" required /></div><div><label>Position</label><input name="position" required /></div></div>
+      <div class="row row-2"><div><label>Join Date</label><input name="joinDate" type="date" required /></div><div><label>Employee Code (optional)</label><input name="employeeCode" /></div></div>
+      <button class="btn btn-primary btn-block" type="submit">Create staff account</button>
+      <div id="register-msg" class="msg"></div>
+      <div class="muted auth-hint">New staff accounts need admin approval before first sign in.</div>
+    </form>
+  </section></div>`;
 }
 function toggleModal(id,show){const e=document.getElementById(id);if(e)e.classList.toggle("hidden",!show);}
 
@@ -114,10 +134,20 @@ async function reportsView(){const d=new Date(),m=d.getMonth()+1,y=d.getFullYear
 async function render(){setRoute();if(!state.user){authView();wireEvents();return;}if(isStaff()&&["employees","staff","reports"].includes(state.route)){state.route="dashboard";state.routeParam=null;}try{let html="";if(state.route==="dashboard")html=await dashboardView();else if(state.route==="employees"&&(state.routeParam==="new"||Number(state.routeParam)))html=await employeeFormView();else if(state.route==="employees")html=await employeesView();else if(state.route==="attendance")html=await attendanceView();else if(state.route==="payroll"&&Number(state.routeParam))html=await payrollDetailView();else if(state.route==="payroll")html=await payrollView();else if(state.route==="leaves")html=await leavesView();else if(state.route==="reports")html=await reportsView();else html=await dashboardView();appEl.innerHTML=html;wireEvents();}catch(err){appEl.innerHTML=layout(`<div class="card section"><h3>Error</h3><div class="msg error">${err.message}</div></div>`);wireEvents();}}
 function wireEvents(){
   if(liveDateTimer){clearInterval(liveDateTimer);liveDateTimer=null;}
-  const openLogin=document.getElementById("open-login");if(openLogin)openLogin.addEventListener("click",()=>toggleModal("login-modal",true));
-  const openRegister=document.getElementById("open-register");if(openRegister)openRegister.addEventListener("click",()=>toggleModal("register-modal",true));
-  const closeLogin=document.getElementById("close-login");if(closeLogin)closeLogin.addEventListener("click",()=>toggleModal("login-modal",false));
-  const closeRegister=document.getElementById("close-register");if(closeRegister)closeRegister.addEventListener("click",()=>toggleModal("register-modal",false));
+  const tabLogin=document.getElementById("tab-login");
+  const tabRegister=document.getElementById("tab-register");
+  const loginPanel=document.getElementById("login-form");
+  const registerPanel=document.getElementById("register-form");
+  function showAuth(which){
+    if(!tabLogin||!tabRegister||!loginPanel||!registerPanel)return;
+    const login=which==="login";
+    tabLogin.classList.toggle("active",login);
+    tabRegister.classList.toggle("active",!login);
+    loginPanel.classList.toggle("hidden",!login);
+    registerPanel.classList.toggle("hidden",login);
+  }
+  if(tabLogin)tabLogin.addEventListener("click",()=>showAuth("login"));
+  if(tabRegister)tabRegister.addEventListener("click",()=>showAuth("register"));
 
   const loginForm=document.getElementById("login-form");
   if(loginForm){loginForm.addEventListener("submit",async(e)=>{e.preventDefault();const username=document.getElementById("username").value.trim();const password=document.getElementById("password").value;const role=document.getElementById("login-role").value;const msg=document.getElementById("login-msg");msg.textContent="";try{await api("/auth/login",{method:"POST",body:JSON.stringify({username,password,role})});await boot();}catch(err){msg.textContent=err.message;}});}

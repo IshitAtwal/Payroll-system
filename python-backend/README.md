@@ -8,8 +8,10 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Backend runs on `http://0.0.0.0:5000` by default.
-Frontend can be served separately with `uvicorn` on port `5500`.
+The app runs on `http://127.0.0.1:5000` by default. Flask serves both the API
+(`/api/*`) and the frontend (from `../auto-payroll`), so no separate frontend
+server is needed. From the repo root you can also run `python run.py`, which
+starts the app and opens it in your browser.
 
 Default login:
 - `username`: `admin`
@@ -55,5 +57,4 @@ python app.py
 - The database schema (tables + triggers) is created automatically on first run via `init_db()`.
 - The RDS instance must be reachable from the application host (check Security Group inbound rules on port 3306).
 - Create the database/schema on RDS before starting: `CREATE DATABASE payroll CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
-- To change the backend port: set `PYTHON_BACKEND_PORT`.
-- Combined run (recommended for local dev): from repo root run `python run.py`.
+- To change the port: set `PYTHON_BACKEND_PORT` (or pass `--port` to `run.py`).

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from datetime import date, datetime
 from functools import wraps
 from pathlib import Path
@@ -1961,7 +1962,21 @@ def serve_static(path: str):
 
 
 def main():
-    init_db()
+    try:
+        init_db()
+    except pymysql.err.OperationalError as exc:
+        from db import DB_HOST, DB_NAME, DB_PORT, DB_USER
+
+        print("Could not connect to the MySQL database.", file=sys.stderr)
+        print(f"  {exc}", file=sys.stderr)
+        print(
+            f"  Tried {DB_USER}@{DB_HOST}:{DB_PORT}/{DB_NAME}. "
+            "Set DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD "
+            "(see python-backend/README.md), then run again.",
+            file=sys.stderr,
+        )
+        raise SystemExit(1)
+
     port = parse_int(os.environ.get("PYTHON_BACKEND_PORT")) or 5000
     app.run(host="0.0.0.0", port=port, debug=False)
 

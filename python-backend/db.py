@@ -197,27 +197,6 @@ def init_db() -> None:
                   net_salary DOUBLE NOT NULL,
                   status VARCHAR(50) NOT NULL DEFAULT 'pending',
                   paid_at VARCHAR(50),
-              foreign key (employee_id) references employees(id) on delete cascade,
-              unique (employee_id, month, year)
-            );
-
-            create table if not exists leaves (
-              id integer primary key autoincrement,
-              employee_id integer not null,
-              from_date text not null,
-              to_date text not null,
-              reason text not null,
-              status text not null default 'pending',
-              admin_comment text,
-              created_by_user_id integer not null,
-              reviewed_by_user_id integer,
-              created_at text not null,
-              reviewed_at text,
-              foreign key (employee_id) references employees(id) on delete cascade,
-              foreign key (created_by_user_id) references users(id) on delete cascade,
-              foreign key (reviewed_by_user_id) references users(id) on delete set null
-            );
-
                   FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE CASCADE,
                   UNIQUE KEY uq_payroll_emp_month_year (employee_id, month, year)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
