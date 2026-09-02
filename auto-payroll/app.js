@@ -1,6 +1,6 @@
 const state={user:null,route:"dashboard",routeParam:null};
 const appEl=document.getElementById("app");
-const API_BASE=window.location.port==="5000"?"":"http://127.0.0.1:5000";
+const API_BASE="";
 const isAdmin=()=>state.user?.role==="admin";
 const isStaff=()=>state.user?.role==="staff";
 let liveDateTimer=null;
